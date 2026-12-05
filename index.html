@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<meta name="description" content="Countdown, Zeitfortschritt und Zeitspiegel in einer App.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Zeitspiegel</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c2e;--panel2:#1b2740;--line:#293650;--text:#f4f7ff;--muted:#9ba9c3;--blue:#75a7ff;--cyan:#5de0d0;--orange:#ffb36b;--green:#9de5b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#233b68 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:26px 18px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#7baaff,#5de0d0);display:grid;place-items:center;color:#0b1425;font-size:23px;font-weight:900;box-shadow:0 8px 24px #5c9bff33}.brand h1{font-size:20px;letter-spacing:-.5px;margin:0}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}.live{font-size:11px;color:var(--green);border:1px solid #335c50;background:#18352f;padding:6px 10px;border-radius:99px}
+h2{font-size:clamp(25px,6vw,36px);line-height:1.08;letter-spacing:-1.1px;margin:0 0 8px}.intro{color:var(--muted);margin:0 0 22px}.card{background:linear-gradient(160deg,#19243a,#111a2b);border:1px solid var(--line);border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 16px 40px #0002}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700}.big{font-size:clamp(42px,11vw,68px);font-weight:760;letter-spacing:-3px;line-height:1.1;margin:8px 0 2px;font-variant-numeric:tabular-nums}.big span{font-size:17px;letter-spacing:0;color:var(--muted);font-weight:550}.subline{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px}.field input,.field select{width:100%;background:#0d1526;border:1px solid #33415d;border-radius:12px;padding:12px;color:var(--text);font:inherit;min-width:0}
+.progress-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 10px}.percent{font-size:22px;font-weight:750;color:var(--cyan);font-variant-numeric:tabular-nums}.track{height:13px;border-radius:20px;background:#293650;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#6f9fff,#5de0d0);border-radius:20px;transition:width .3s}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.stat{background:#0e1728;border:1px solid #25334d;border-radius:15px;padding:13px}.stat strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:11px}
+.timeline{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:8px;margin-top:15px}.line{height:5px;border-radius:9px}.past{background:linear-gradient(90deg,#ffb36b,#e78c70)}.future{background:linear-gradient(90deg,#75a7ff,#5de0d0)}.nowdot{height:18px;width:18px;border-radius:50%;background:#f5f7ff;border:4px solid #61718e;justify-self:center;box-shadow:0 0 0 5px #ffffff0d}.timepoint{font-size:12px;color:var(--muted);margin-top:7px}.timepoint b{display:block;color:var(--text);font-size:13px}.timepoint.right{text-align:right}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:13px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{background:linear-gradient(110deg,#83adff,#63ddcf);color:#091426}.secondary{background:#24324c;color:var(--text);border:1px solid #3b4b68}.saved{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.saved:first-child{border-top:0}.saved button{background:transparent;color:#ffb3a5;border:0;font-size:12px;cursor:pointer}.saved-title{font-weight:650}.saved-meta{color:var(--muted);font-size:12px}.foot{color:#71809a;font-size:11px;text-align:center;margin-top:25px}
+@media(max-width:520px){.wrap{padding:20px 14px 36px}.card{padding:17px;border-radius:20px}.grid{grid-template-columns:1fr}.big{letter-spacing:-2px}.top{margin-bottom:22px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">↔</div><div><h1>Zeitspiegel</h1><p>Deine Zeit. In beide Richtungen.</p></div></div>
+ <div class="live">● LIVE</div>
+</header>
+<h2>Mach Zeit sichtbar.</h2>
+<p class="intro">Countdown, Fortschritt und der gleiche Abstand zurück – auf einen Blick.</p>
+
+<section class="card">
+ <div class="eyebrow">Dein Ereignis</div>
+ <div class="field" style="margin-top:12px"><label for="eventName">Name</label><input id="eventName" maxlength="60" placeholder="z. B. Urlaub, Hochzeit, Projekt"></div>
+ <div class="grid" style="margin-top:13px">
+  <div class="field"><label for="startDate">Zeitraum beginnt</label><input id="startDate" type="datetime-local"></div>
+  <div class="field"><label for="targetDate">Zielzeitpunkt</label><input id="targetDate" type="datetime-local"></div>
+ </div>
+ <div class="actions"><button class="btn primary" id="saveBtn">Ereignis speichern</button><button class="btn secondary" id="resetBtn">Auf jetzt setzen</button></div>
+</section>
+
+<section class="card">
+ <div class="eyebrow">Verbleibende Zeit</div>
+ <div class="big" id="remaining">– <span>Minuten</span></div>
+ <div class="subline" id="targetLabel">Wähle deinen Zielzeitpunkt.</div>
+ <div style="height:1px;background:var(--line);margin:18px 0"></div>
+ <div class="progress-head"><div><div class="eyebrow">Zeitraum-Fortschritt</div><div class="subline" id="progressCaption">Vergangene Zeit seit Beginn</div></div><div class="percent" id="percent">0 %</div></div>
+ <div class="track"><div class="fill" id="progressFill"></div></div>
+ <div class="stats">
+  <div class="stat"><strong id="elapsed">0</strong><small>Minuten vergangen</small></div>
+  <div class="stat"><strong id="left">–</strong><small>Minuten verbleibend</small></div>
+ </div>
+</section>
+
+<section class="card">
+ <div class="eyebrow">Dein Zeitspiegel</div>
+ <div style="font-size:22px;font-weight:730;margin-top:5px" id="mirrorDuration">– Minuten</div>
+ <div class="subline">Der gleiche Abstand von jetzt zurück in die Vergangenheit.</div>
+ <div class="timeline"><div class="line past"></div><div class="nowdot"></div><div class="line future"></div></div>
+ <div class="grid">
+  <div class="timepoint"><span>GLEICH WEIT ZURÜCK</span><b id="mirrorDate">–</b></div>
+  <div class="timepoint right"><span>DEIN ZIEL</span><b id="targetDateLabel">–</b></div>
+ </div>
+</section>
+
+<section class="card">
+ <div class="eyebrow">Gespeicherte Ereignisse</div>
+ <div id="savedList" style="margin-top:8px"><div class="subline">Noch keine gespeicherten Ereignisse.</div></div>
+</section>
+<p class="foot">Zeitspiegel · Deine Daten bleiben auf diesem Gerät.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmtDate=d=>new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(d);
+const fmtMinutes=n=>Math.floor(Math.abs(n)).toLocaleString('de-DE');
+const toLocalInput=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,16)};
+const now=new Date();
+$('startDate').value=toLocalInput(now);
+$('targetDate').value=toLocalInput(new Date(now.getTime()+7*86400000));
+function update(){
+ const now=new Date(), start=new Date($('startDate').value), target=new Date($('targetDate').value);
+ if(!$('startDate').value||!$('targetDate').value||isNaN(start)||isNaN(target)){
+  $('remaining').innerHTML='– <span>Minuten</span>';return;
+ }
+ const rem=(target-now)/60000, total=(target-start)/60000, elapsed=(now-start)/60000;
+ const pct=total>0?Math.max(0,Math.min(100,elapsed/total*100)):(now>=target?100:0);
+ $('remaining').innerHTML=`${fmtMinutes(rem)} <span>Minuten ${rem>=0?'übrig':'überfällig'}</span>`;
+ $('targetLabel').textContent=(rem>=0?'Ziel: ':'Zielzeitpunkt war: ')+fmtDate(target);
+ $('percent').textContent=Math.round(pct)+' %';
+ $('progressFill').style.width=pct+'%';
+ $('elapsed').textContent=fmtMinutes(Math.max(0,elapsed));
+ $('left').textContent=fmtMinutes(Math.max(0,rem));
+ $('progressCaption').textContent=total>0?'Fortschritt vom Start bis zum Ziel':'Start liegt nach dem Ziel – Fortschritt nicht definiert';
+ const mirror=new Date(now.getTime()-(target.getTime()-now.getTime()));
+ $('mirrorDuration').textContent=fmtMinutes(rem)+' Minuten';
+ $('mirrorDate').textContent=fmtDate(mirror);
+ $('targetDateLabel').textContent=fmtDate(target);
+}
+function getSaved(){try{return JSON.parse(localStorage.getItem('zeitspiegel-events')||'[]')}catch{return[]}}
+function renderSaved(){
+ const items=getSaved(), box=$('savedList');
+ if(!items.length){box.innerHTML='<div class="subline">Noch keine gespeicherten Ereignisse.</div>';return}
+ box.innerHTML='';
+ items.forEach((it,i)=>{
+  const row=document.createElement('div');row.className='saved';
+  const info=document.createElement('div');
+  const name=document.createElement('div');name.className='saved-title';name.textContent=it.name||'Ohne Titel';
+  const meta=document.createElement('div');meta.className='saved-meta';meta.textContent=fmtDate(new Date(it.target));
+  info.append(name,meta);
+  const controls=document.createElement('div');
+  const load=document.createElement('button');load.textContent='Öffnen';load.style.color='#9fc2ff';load.onclick=()=>{$('eventName').value=it.name;$('startDate').value=it.start;$('targetDate').value=it.target;update()};
+  const del=document.createElement('button');del.textContent='Löschen';del.onclick=()=>{const a=getSaved();a.splice(i,1);localStorage.setItem('zeitspiegel-events',JSON.stringify(a));renderSaved()};
+  controls.append(load,del);row.append(info,controls);box.append(row);
+ });
+}
+$('saveBtn').onclick=()=>{
+ const name=$('eventName').value.trim(),start=$('startDate').value,target=$('targetDate').value;
+ if(!start||!target||isNaN(new Date(target))){alert('Bitte einen gültigen Zielzeitpunkt auswählen.');return}
+ const a=getSaved();a.unshift({name,start,target});localStorage.setItem('zeitspiegel-events',JSON.stringify(a.slice(0,30)));renderSaved();
+};
+$('resetBtn').onclick=()=>{$('startDate').value=toLocalInput(new Date());update()};
+['startDate','targetDate'].forEach(id=>$(id).addEventListener('input',update));
+update();renderSaved();setInterval(update,1000);
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
